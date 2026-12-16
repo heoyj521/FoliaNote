@@ -1,0 +1,15 @@
+.gradle/
+.idea/
+build/
+local.properties
+samples/pdf/
+releases/apk/
+*.jks
+*.keystore
+.tools/
+
+*.apk
+*.p12
+*.key
+*.pass
+*.idsig
