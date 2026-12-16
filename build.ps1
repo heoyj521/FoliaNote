@@ -25,14 +25,15 @@ function Get-Dependency($path,$sha){
 }
 $pdf=Get-Dependency 'com/tom-roush/pdfbox-android/2.0.27.0/pdfbox-android-2.0.27.0.aar' '30277F879CFD571DB2A137582C95516A0D4EA6778E945519BC58CA93D57D88C7'
 $itext=Get-Dependency 'com/itextpdf/itextg/5.5.10/itextg-5.5.10.jar' '20EB3AF093E3B1A5D2A2F507BE2F38791D171F6BCFD4710AB036BBB120A225C5'
-$b=(New-Item -Type Directory ("build/"+[guid]::NewGuid())).FullName
+$b=(New-Item -Type Directory (Join-Path ([IO.Path]::GetTempPath()) ("FoliaNote-"+[guid]::NewGuid()))).FullName
 New-Item -Type Directory "$b/classes","$b/gen","$b/tests","$b/assets/legal","$b/resources" | Out-Null
 Push-Location $b
 try {
     Run-Step jar xf $pdf classes.jar assets
     Set-Location resources
-    Run-Step jar xf $itext com
-    Get-ChildItem com -Recurse -File -Filter *.class | Remove-Item
+    $data=jar tf $itext | Where-Object {$_ -match '^com/.+\.(afm|html|lng|txt)$'}
+    if(!$data){throw "No iText resources"}
+    Run-Step jar xf $itext @data
 } finally {Pop-Location}
 Copy-Item LICENSE,THIRD_PARTY_NOTICES.md,notices/*.txt "$b/assets/legal"
 Run-Step aapt2 compile --dir app/src/main/res -o "$b/res.zip"
